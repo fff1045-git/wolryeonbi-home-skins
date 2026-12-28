@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>월련비 스킨 홈 화면</title>
+<meta name="claude:search" content="월련비 기본 모습과 새 스킨 여덟 벌의 게임 홈 화면을 차례로 보는 페이지. 얼굴 크기와 자리를 기본 월련비에 맞춘 뒤의 화면이고, 단추로 고치기 전 화면과 바꿔 볼 수 있고, 평소 움직임과 터치했을 때의 움직임이 영상으로 나온다. 어두운 자줏빛 바탕의 긴 목록이다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#221b33;--ink:#f4eefc;--soft:#c9bfdf;--rose:#ff9db5;--line:#463b60}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(24px,3.4vw,48px) max(3vw,14px)}.in{max-width:1320px;margin:auto}
+h1,h2{font-family:"Gowun Batang",serif;line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(23px,3vw,32px)}
+p{margin:.7em 0;max-width:64ch}small{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+.faces{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:22px;position:relative}
+.faces a{color:inherit;text-decoration:none;text-align:center;font-size:14px;border-radius:6px;overflow:hidden}
+.faces img{display:block;width:100%;aspect-ratio:260/360}
+.faces a:focus-visible,button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.eye{position:relative}.eye::after{content:"";position:absolute;left:0;right:0;top:57.4%;border-top:1px dashed var(--rose)}
+section{border-top:1px solid var(--line);scroll-margin-top:0}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.head span{color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.shot{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#120e1d}
+button{font:500 15px "Noto Sans KR",sans-serif;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
+button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#221b33}
+@media(max-width:700px){.faces{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header class="band"><div class="in">
+<h1>얼굴 크기와 자리를 기본 월련비에 맞췄습니다</h1>
+<p>게임 홈 화면을 그대로 찍은 영상입니다. 평소 움직임이 되풀이되고, 단추로 터치했을 때의 반응과 고치기 전 화면을 볼 수 있습니다. 아래 얼굴들은 화면의 같은 자리를 같은 크기로 잘랐고, 점선은 기본 월련비의 눈 높이입니다. 얼굴 크기는 두 눈 사이의 거리로 쟀습니다. 얼굴을 누르면 그 스킨의 홈 화면으로 갑니다.</p>
+<button id="all" aria-pressed="false">얼굴 줄: 고치기 전으로 보기</button>
+<div class="faces" id="faces"></div>
+</div></header>
+<main id="list"></main>
+<script>{
+const D=[[22,'기본 월련비','맞추는 기준'],[23,'나팔꽃 부채'],[24,'월야의 드레스'],[25,'월광 지휘관'],[26,'동백 요원'],[27,'달빛 바텐더'],[28,'여우 선생님'],[29,'설원의 탐험가'],[30,'달망치 기술자']];
+const R={23:[118,99],24:[100,99],25:[67,100],26:[57,99],27:[90,104],28:[87,99],29:[89,99],30:[86,100]};
+const $=i=>document.getElementById(i),src=(n,b)=>`img/${b?'before':'after'}${n}.webp`,face=(n,b)=>`img/face_${b?'before':'after'}${n}.webp`;
+const note=(n,t)=>t||(n==27?'정면 얼굴이라 두 눈 사이가 넓게 재집니다. ':'')+`얼굴 크기 ${R[n][0]}% → ${R[n][1]}% (기본 월련비 = 100%)`;
+$('faces').innerHTML=D.map(([n,m])=>`<a href="#s${n}"><div class="eye"><img id="f${n}" src="${face(n)}" alt="${m} 얼굴"></div>${n} ${m}</a>`).join('');
+const TAB=[['idle','평소'],['touch','터치했을 때'],['before','고치기 전']];
+$('list').innerHTML=D.map(([n,m,t])=>`<section class="band" id="s${n}"><div class="in"><div class="head"><div><h2>${n}. ${m}</h2><span>${note(n,t)}</span></div><div class="tabs">${TAB.filter(([k])=>n!=22||k!='before').map(([k,l])=>`<button data-n="${n}" data-k="${k}" aria-pressed="${k=='idle'}">${l}</button>`).join('')}</div></div><video class="shot" id="v${n}" poster="${src(n)}" muted loop playsinline preload="none" aria-label="${m} 홈 화면 움직임"></video><img class="shot" id="i${n}" alt="${m} 고치기 전 홈 화면" hidden></div></section>`).join('');
+const near={},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const play=n=>{const v=$('v'+n);if(v.hidden)return;const u=`img/${v.dataset.k||'idle'}${n}.mp4`;if(v.getAttribute('src')!==u)v.src=u;if(still)v.controls=true;else v.play().catch(()=>{v.controls=true})};
+const set=(n,k)=>{const v=$('v'+n),i=$('i'+n),b=k=='before';document.querySelectorAll(`button[data-n="${n}"]`).forEach(t=>t.setAttribute('aria-pressed',t.dataset.k==k));if(b){i.src=src(n,1);v.pause()}else v.dataset.k=k;i.hidden=!b;v.hidden=b;if(!b&&near[n])play(n)};
+document.querySelectorAll('button[data-n]').forEach(t=>t.onclick=()=>set(t.dataset.n,t.dataset.k));
+const io=new IntersectionObserver(L=>L.forEach(e=>{const n=e.target.id.slice(1);near[n]=e.isIntersecting;e.isIntersecting?play(n):$('v'+n).pause()}),{rootMargin:'120px'});
+D.forEach(([n])=>io.observe($('s'+n)));
+$('all').onclick=()=>{const b=$('all').getAttribute('aria-pressed')!=='true';$('all').setAttribute('aria-pressed',b);$('all').textContent=b?'얼굴 줄: 고친 뒤로 보기':'얼굴 줄: 고치기 전으로 보기';D.forEach(([n])=>{$('f'+n).src=face(n,b)})};
+}</script></body></html>
