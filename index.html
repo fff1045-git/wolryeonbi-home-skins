@@ -36,13 +36,14 @@ button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:
 <script>{
 const D=[[22,'기본 월련비','맞추는 기준'],[23,'나팔꽃 부채'],[24,'월야의 드레스'],[25,'월광 지휘관'],[26,'동백 요원'],[27,'달빛 바텐더'],[28,'여우 선생님'],[29,'설원의 탐험가'],[30,'달망치 기술자']];
 const R={23:[118,99],24:[100,99],25:[67,100],26:[57,99],27:[90,104],28:[87,99],29:[89,99],30:[86,100]};
-const $=i=>document.getElementById(i),src=(n,b)=>`img/${b?'before':'after'}${n}.webp`,face=(n,b)=>`img/face_${b?'before':'after'}${n}.webp`;
+const V='1228d';      // 그림 · 영상을 바꿀 때마다 올린다(브라우저가 옛것을 틀지 않게)
+const $=i=>document.getElementById(i),src=(n,b)=>`img/${b?'before':'after'}${n}.webp?v=${V}`,face=(n,b)=>`img/face_${b?'before':'after'}${n}.webp?v=${V}`;
 const note=(n,t)=>t||(n==27?'정면 얼굴이라 두 눈 사이가 넓게 재집니다. ':'')+`얼굴 크기 ${R[n][0]}% → ${R[n][1]}% (기본 월련비 = 100%)`;
 $('faces').innerHTML=D.map(([n,m])=>`<a href="#s${n}"><div class="eye"><img id="f${n}" src="${face(n)}" alt="${m} 얼굴"></div>${n} ${m}</a>`).join('');
 const TAB=[['idle','평소'],['touch','터치했을 때'],['before','고치기 전']];
 $('list').innerHTML=D.map(([n,m,t])=>`<section class="band" id="s${n}"><div class="in"><div class="head"><div><h2>${n}. ${m}</h2><span>${note(n,t)}</span></div><div class="tabs">${TAB.filter(([k])=>n!=22||k!='before').map(([k,l])=>`<button data-n="${n}" data-k="${k}" aria-pressed="${k=='idle'}">${l}</button>`).join('')}</div></div><video class="shot" id="v${n}" poster="${src(n)}" muted loop playsinline preload="none" aria-label="${m} 홈 화면 움직임"></video><img class="shot" id="i${n}" alt="${m} 고치기 전 홈 화면" hidden></div></section>`).join('');
 const near={},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const play=n=>{const v=$('v'+n);if(v.hidden)return;const u=`img/${v.dataset.k||'idle'}${n}.mp4`;if(v.getAttribute('src')!==u)v.src=u;if(still)v.controls=true;else v.play().catch(()=>{v.controls=true})};
+const play=n=>{const v=$('v'+n);if(v.hidden)return;const u=`img/${v.dataset.k||'idle'}${n}.mp4?v=${V}`;if(v.getAttribute('src')!==u)v.src=u;if(still)v.controls=true;else v.play().catch(()=>{v.controls=true})};
 const set=(n,k)=>{const v=$('v'+n),i=$('i'+n),b=k=='before';document.querySelectorAll(`button[data-n="${n}"]`).forEach(t=>t.setAttribute('aria-pressed',t.dataset.k==k));if(b){i.src=src(n,1);v.pause()}else v.dataset.k=k;i.hidden=!b;v.hidden=b;if(!b&&near[n])play(n)};
 document.querySelectorAll('button[data-n]').forEach(t=>t.onclick=()=>set(t.dataset.n,t.dataset.k));
 const io=new IntersectionObserver(L=>L.forEach(e=>{const n=e.target.id.slice(1);near[n]=e.isIntersecting;e.isIntersecting?play(n):$('v'+n).pause()}),{rootMargin:'120px'});
